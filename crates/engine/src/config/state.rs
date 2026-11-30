@@ -11,8 +11,8 @@ use pipelink_common::{
 };
 use serde::{Deserialize, Serialize};
 
-/// Upper limit for user-configured channel-to-mix gain percentages (+12 dB).
-pub(crate) const MAX_GAIN_PERCENT: f32 = 400.0;
+/// Upper limit for user-configured channel-to-mix gain percentages (`0.0..=200.0`, +18 dB cubic).
+pub(crate) const MAX_GAIN_PERCENT: f32 = 200.0;
 /// Upper limit for channel null-sink master volume sliders (`0.0..=200.0`).
 pub(crate) const MAX_CHANNEL_VOLUME_PERCENT: f32 = 200.0;
 
@@ -61,19 +61,23 @@ pub(crate) fn pw_linear_to_percent(linear: f32) -> f32 {
     }
 }
 
-/// Converts a normalized percentage (`0.0` = silence, `100.0` = unity) to a linear
-/// multiplier.
+/// Converts a normalized gain percentage (`0.0` = silence, `100.0` = unity) to a cubic
+/// linear amplitude multiplier (matching `PipeWire` / `PulseAudio` perceptual curves).
 #[inline]
 #[must_use]
 pub(crate) fn percent_to_linear(percent: f32) -> f32 {
-    normalize_percent(percent) / 100.0
+    (normalize_percent(percent) / 100.0).powi(3)
 }
 
-/// Converts a linear gain multiplier back into a normalized percentage.
+/// Converts a linear gain multiplier back into a normalized perceptual percentage.
 #[inline]
 #[must_use]
 pub(crate) fn linear_to_percent(linear: f32) -> f32 {
-    normalize_percent(linear * 100.0)
+    if !linear.is_finite() || linear <= 0.0 {
+        0.0
+    } else {
+        normalize_percent(linear.cbrt() * 100.0)
+    }
 }
 
 /// Persisted mixer cell parameters for a `(channel, mix)` pair.
@@ -84,7 +88,7 @@ pub struct RouteState {
     pub channel: ChannelName,
     /// Target mix name.
     pub mix: MixName,
-    /// Gain percentage (`100.0` = unity, clamped to `0.0..=400.0`).
+    /// Gain percentage (`100.0` = unity, clamped to `0.0..=200.0`).
     #[serde(default = "default_gain_percent")]
     pub gain_percent: f32,
     /// Whether this route is muted.
@@ -166,13 +170,21 @@ mod tests {
     #[test]
     fn test_percent_to_linear_handles_unity_attenuation_and_silence() {
         assert!((percent_to_linear(100.0) - 1.0).abs() < f32::EPSILON);
-        assert!((percent_to_linear(50.0) - 0.5).abs() < f32::EPSILON);
-        assert!((percent_to_linear(150.0) - 1.5).abs() < f32::EPSILON);
-        assert!((percent_to_linear(400.0) - 4.0).abs() < f32::EPSILON);
-        assert!((percent_to_linear(500.0) - 4.0).abs() < f32::EPSILON);
+        assert!((percent_to_linear(50.0) - 0.125).abs() < 1e-6);
+        assert!((percent_to_linear(150.0) - 3.375).abs() < 1e-6);
+        assert!((percent_to_linear(200.0) - 8.0).abs() < f32::EPSILON);
+        assert!((percent_to_linear(400.0) - 8.0).abs() < f32::EPSILON);
         assert!((percent_to_linear(0.0) - 0.0).abs() < f32::EPSILON);
         assert!((percent_to_linear(-10.0) - 0.0).abs() < f32::EPSILON);
         assert!((percent_to_linear(f32::NAN) - 0.0).abs() < f32::EPSILON);
+
+        assert!((linear_to_percent(0.125) - 50.0).abs() < 0.01);
+        assert!((linear_to_percent(1.0) - 100.0).abs() < 0.01);
+        assert!((linear_to_percent(8.0) - 200.0).abs() < 0.01);
+        assert!((linear_to_percent(16.0) - 200.0).abs() < 0.01);
+        assert!((linear_to_percent(0.0) - 0.0).abs() < f32::EPSILON);
+        assert!((linear_to_percent(-1.0) - 0.0).abs() < f32::EPSILON);
+        assert!((linear_to_percent(f32::NAN) - 0.0).abs() < f32::EPSILON);
     }
 
     #[test]
@@ -187,7 +199,7 @@ mod tests {
         graph.active_mix = Some(stream.clone());
 
         let r = graph.get_route_mut(&music, &stream).unwrap();
-        r.gain = 0.5;
+        r.gain = 0.125;
         r.muted = true;
 
         let state = RuntimeState::from_graph(&graph);

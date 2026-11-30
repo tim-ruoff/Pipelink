@@ -185,7 +185,7 @@ mod tests {
 
         let restored = graph.get_route(&music, &stream).unwrap();
         assert!(restored.active);
-        assert!((restored.gain - 0.5).abs() < f32::EPSILON);
+        assert!((restored.gain - 0.125).abs() < 1e-6);
         assert!(restored.muted);
 
         let untouched = graph.get_route(&voice, &stream).unwrap();

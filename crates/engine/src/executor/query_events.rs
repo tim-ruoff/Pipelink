@@ -232,7 +232,7 @@ mod tests {
             .get_route_mut(&ChannelName::from("Music"), &MixName::from("Personal"))
             .unwrap();
         route.active = true;
-        route.gain = 0.5;
+        route.gain = 0.125;
         route.muted = true;
 
         let config = ConfigGraph::default();
