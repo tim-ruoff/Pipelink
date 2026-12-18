@@ -7,7 +7,8 @@ APPLICATIONS_DIR ?= $(PREFIX)/share/applications
 ICON_THEME_DIR ?= $(PREFIX)/share/icons/hicolor
 CARGO ?= cargo
 CARGO_FEATURES ?=
-PIPELINK_BIN ?= target/release/pipelink
+PIPELINK_TARGET_DIR := $(if $(strip $(CARGO_TARGET_DIR)),$(patsubst %/,%,$(strip $(CARGO_TARGET_DIR))),target)
+PIPELINK_BIN ?= $(PIPELINK_TARGET_DIR)/release/pipelink
 ICON_SIZES := 16x16 32x32 48x48 64x64 128x128 256x256 512x512
 
 .PHONY: all build install install-gui uninstall
