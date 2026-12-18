@@ -11,7 +11,8 @@ use pipelink_common::{
 };
 use serde::{Deserialize, Serialize};
 
-/// Upper limit for user-configured channel-to-mix gain percentages (`0.0..=200.0`, +18 dB cubic).
+/// Upper limit for user-configured channel-to-mix gain percentages (`0.0..=200.0`, +18 dB
+/// cubic).
 pub(crate) const MAX_GAIN_PERCENT: f32 = 200.0;
 /// Upper limit for channel null-sink master volume sliders (`0.0..=200.0`).
 pub(crate) const MAX_CHANNEL_VOLUME_PERCENT: f32 = 200.0;
