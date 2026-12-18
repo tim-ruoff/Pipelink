@@ -74,9 +74,7 @@ fn build_snap_app(
         app_id: Some(AppId::from(snap_name)),
         icon: desktop_entry.and_then(|e| e.icon.clone()),
         desktop_file: desktop_entry.map(|e| e.path.clone()),
-        categories: desktop_entry
-            .map(|e| e.categories.clone())
-            .unwrap_or_default(),
+        categories: desktop_entry.map_or_default(|e| e.categories.clone()),
         generic_name: desktop_entry.and_then(|e| e.generic_name.clone()),
         comment: desktop_entry.and_then(|e| e.comment.clone()),
     }
@@ -116,9 +114,7 @@ fn build_appimage_app(
         app_id: None,
         icon: desktop_entry.and_then(|e| e.icon.clone()),
         desktop_file: desktop_entry.map(|e| e.path.clone()),
-        categories: desktop_entry
-            .map(|e| e.categories.clone())
-            .unwrap_or_default(),
+        categories: desktop_entry.map_or_default(|e| e.categories.clone()),
         generic_name: desktop_entry.and_then(|e| e.generic_name.clone()),
         comment: desktop_entry.and_then(|e| e.comment.clone()),
     }
@@ -163,9 +159,7 @@ fn build_java_app(proc: &ProcessInfo, desktop_db: &DesktopDatabase) -> Unwrapped
         app_id: None,
         icon: desktop_entry.and_then(|e| e.icon.clone()),
         desktop_file: desktop_entry.map(|e| e.path.clone()),
-        categories: desktop_entry
-            .map(|e| e.categories.clone())
-            .unwrap_or_default(),
+        categories: desktop_entry.map_or_default(|e| e.categories.clone()),
         generic_name: desktop_entry.and_then(|e| e.generic_name.clone()),
         comment: desktop_entry.and_then(|e| e.comment.clone()),
     }
@@ -201,9 +195,7 @@ fn build_script_app(proc: &ProcessInfo, desktop_db: &DesktopDatabase) -> Option<
         app_id: None,
         icon: desktop_entry.and_then(|e| e.icon.clone()),
         desktop_file: desktop_entry.map(|e| e.path.clone()),
-        categories: desktop_entry
-            .map(|e| e.categories.clone())
-            .unwrap_or_default(),
+        categories: desktop_entry.map_or_default(|e| e.categories.clone()),
         generic_name: desktop_entry.and_then(|e| e.generic_name.clone()),
         comment: desktop_entry.and_then(|e| e.comment.clone()),
     })

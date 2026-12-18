@@ -218,9 +218,7 @@ impl ProcessResolver {
         let app_name = raw_name.to_lowercase();
         let icon = desktop_entry.and_then(|e| e.icon.clone());
         let desktop_file = desktop_entry.map(|e| e.path.clone());
-        let categories = desktop_entry
-            .map(|e| e.categories.clone())
-            .unwrap_or_default();
+        let categories = desktop_entry.map_or_default(|e| e.categories.clone());
         let generic_name = desktop_entry.and_then(|e| e.generic_name.clone());
         let comment = desktop_entry.and_then(|e| e.comment.clone());
 

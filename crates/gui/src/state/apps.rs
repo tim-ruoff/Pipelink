@@ -130,8 +130,7 @@ impl App {
             let bin_key = entry
                 .exec_bin
                 .as_deref()
-                .map(str::to_ascii_lowercase)
-                .unwrap_or_default();
+                .map_or_default(str::to_ascii_lowercase);
 
             if seen.contains(&key)
                 || seen.contains(&id_key)
